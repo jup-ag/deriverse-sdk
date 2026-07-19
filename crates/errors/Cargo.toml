@@ -13,7 +13,7 @@ serde = { version = "^1.0.145", features = ["derive"] }
 serde_json.workspace = true
 solana-msg = "3.0.0"
 solana-program-error = { version = "3.0.0", features = ["serde"] }
-solana-pubkey = { version = "3.0.0", features = ["bytemuck", "serde"] }
+solana-pubkey = { version = "4.2.0", features = ["bytemuck", "serde"] }
 
 [lints]
 workspace = true

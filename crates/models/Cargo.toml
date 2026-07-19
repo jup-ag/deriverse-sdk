@@ -9,7 +9,7 @@ drv-macros.workspace = true
 serde = { version = "^1.0.145", features = ["derive"] }
 serde_json.workspace = true
 solana-program-error = "3.0.0"
-solana-pubkey = { version = "3.0.0", features = ["bytemuck"] }
+solana-pubkey = { version = "4.2.0", features = ["bytemuck"] }
 
 [lints]
 workspace = true
