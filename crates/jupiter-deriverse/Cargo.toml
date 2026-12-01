@@ -1,0 +1,16 @@
+[package]
+name = "jupiter-deriverse"
+version = "0.1.0"
+edition = "2024"
+
+# Off-chain quote primitives for the Jupiter integration (order book decode,
+# AMM curve, exact-in quote). The `Amm` adapter lives in jupiter-core-rs.
+# Versions are aligned with jupiter-core-rs's [workspace.dependencies].
+[dependencies]
+bytemuck = { version = "1.23.0" }
+solana-account = { version = "4.3.1", features = ["serde"] }
+solana-pubkey = { version = "4.2.0", features = ["bytemuck", "curve25519"] }
+drv-models.workspace = true
+
+[features]
+mainnet-test = []
