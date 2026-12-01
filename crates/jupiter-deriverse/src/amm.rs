@@ -91,14 +91,26 @@ impl DeriverseAmm {
                 }
             }
             OrderSide::Ask => {
-                let new_tokens = self.a_tokens.value - traded_qty;
-                if new_tokens <= 0 {
+                let new_a_tokens = (self.a_tokens.value - traded_qty) as i128;
+                if new_a_tokens <= 0 {
                     0
                 } else {
-                    (self.k / new_tokens as i128)
+                    let mut sum_i128 = self.k / new_a_tokens;
+
+                    if sum_i128 * new_a_tokens != self.k {
+                        sum_i128 += 1;
+                    }
+
+                    let mut sum = sum_i128
                         .checked_sub(self.b_tokens.value as i128)
                         .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?
-                        .max(0) as i64
+                        .max(0) as i64;
+
+                    if sum > 0 && (new_a_tokens * (self.b_tokens.value + sum) as i128) < self.k {
+                        sum += 1;
+                    }
+
+                    sum
                 }
             }
         })

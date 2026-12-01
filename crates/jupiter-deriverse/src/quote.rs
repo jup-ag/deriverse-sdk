@@ -111,9 +111,9 @@ pub fn quote(
             if line.is_none() {
                 if DeriverseAmm::partial_fill(amm_px, price, OrderSide::Ask) {
                     exhausted = true;
-                    let preliminary_qty = amm.get_amm_qty(price, OrderSide::Ask)?;
-                    traded_mints = amm.get_amm_sum(preliminary_qty, OrderSide::Ask)?;
+                    traded_mints = amm.get_reversed_amm_sum(price)?.min(remaining_sum);
                     traded_qty = amm.get_reversed_amm_qty(traded_mints)?;
+
                     if traded_qty == 0 || traded_mints == 0 {
                         break;
                     }
@@ -149,8 +149,8 @@ pub fn quote(
                 if remaining_sum <= line_sum {
                     if DeriverseAmm::last_line(amm_px, line.price, OrderSide::Ask) {
                         if DeriverseAmm::partial_fill(amm_px, price, OrderSide::Ask) {
-                            traded_qty = amm.get_amm_qty(price, OrderSide::Ask)?;
-                            traded_mints = amm.get_amm_sum(traded_qty, OrderSide::Ask)?;
+                            traded_mints = amm.get_reversed_amm_sum(price)?.min(remaining_sum);
+                            traded_qty = amm.get_reversed_amm_qty(traded_mints)?;
                             if traded_qty == 0 || traded_mints == 0 {
                                 break;
                             }
@@ -168,8 +168,8 @@ pub fn quote(
                         amm.a_tokens = amm.a_tokens.checked_sub_capped(traded_qty)?;
                         amm.b_tokens = amm.b_tokens.checked_add_capped(traded_mints)?;
                     } else if DeriverseAmm::line_is_unreachable(price, line.price, OrderSide::Ask) {
-                        traded_qty = amm.get_amm_qty(price, OrderSide::Ask)?;
-                        traded_mints = amm.get_amm_sum(traded_qty, OrderSide::Ask)?;
+                        traded_mints = amm.get_reversed_amm_sum(price)?.min(remaining_sum);
+                        traded_qty = amm.get_reversed_amm_qty(traded_mints)?;
                         if traded_qty == 0 || traded_mints == 0 {
                             break;
                         }
@@ -180,8 +180,8 @@ pub fn quote(
                         amm.a_tokens = amm.a_tokens.checked_sub_capped(traded_qty)?;
                         amm.b_tokens = amm.b_tokens.checked_add_capped(traded_mints)?;
                     } else {
-                        traded_qty = amm.get_amm_qty(line.price, OrderSide::Ask)?;
-                        traded_mints = amm.get_amm_sum(traded_qty, OrderSide::Ask)?;
+                        traded_mints = amm.get_reversed_amm_sum(line.price)?.min(remaining_sum);
+                        traded_qty = amm.get_reversed_amm_qty(traded_mints)?;
                         if traded_qty != 0 && traded_mints != 0 {
                             remaining_sum = remaining_sum.sub(traded_mints);
                             qty = qty.checked_add_capped(traded_qty)?;
@@ -248,14 +248,17 @@ pub fn quote(
                 }
 
                 if DeriverseAmm::cover_line(amm_px, price, line.price, OrderSide::Ask) {
-                    let (traded_qty, _, traded_fees) =
+                    let (traded_qty, traded_sum, traded_fees) =
                         order_book.reversed_fill(&line, remaining_sum, fee_rate, OrderSide::Ask)?;
 
                     qty = qty.checked_add_capped(traded_qty)?;
 
                     total_fees = total_fees.checked_add_capped(traded_fees)?;
+                    remaining_sum = remaining_sum.sub(traded_sum);
 
-                    remaining_sum = CappedI64::new(0);
+                    if remaining_sum > 0 && amm_px <= price {
+                        remaining_sum = CappedI64::new(0);
+                    }
                 }
 
                 break;
