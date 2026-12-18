@@ -31,13 +31,13 @@ impl DeriverseAmm {
         CappedI64::new_checked(match side {
             OrderSide::Bid => ((((self.k as f64 * self.df / price as f64).sqrt()) as i64)
                 .checked_sub(self.a_tokens.value))
-            .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?
+            .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?
             .max(0),
             OrderSide::Ask => (self
                 .a_tokens
                 .value
                 .checked_sub(((self.k as f64 * self.df / price as f64).sqrt()) as i64))
-            .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?
+            .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?
             .max(0),
         })
     }
@@ -50,7 +50,7 @@ impl DeriverseAmm {
                     .a_tokens
                     .value
                     .checked_add(q)
-                    .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?)
+                    .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?)
                     as i128;
                 (((self.k as f64) * self.df) / (new_tokens * new_tokens) as f64) as i64
             }
@@ -62,7 +62,7 @@ impl DeriverseAmm {
                         .a_tokens
                         .value
                         .checked_sub(q)
-                        .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?)
+                        .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?)
                         as i128;
                     (((self.k as f64) * self.df) / (new_tokens * new_tokens) as f64) as i64
                 }
@@ -81,7 +81,7 @@ impl DeriverseAmm {
                     let new_asset_tokens = (self.a_tokens.value + traded_qty) as i128;
                     let mut sum = (self.b_tokens.value as i128)
                         .checked_sub(self.k / new_asset_tokens)
-                        .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?
+                        .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?
                         .max(0) as i64;
                     if sum > 0 && new_asset_tokens * ((self.b_tokens.value - sum) as i128) < self.k
                     {
@@ -103,7 +103,7 @@ impl DeriverseAmm {
 
                     let mut sum = sum_i128
                         .checked_sub(self.b_tokens.value as i128)
-                        .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?
+                        .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?
                         .max(0) as i64;
 
                     if sum > 0 && (new_a_tokens * (self.b_tokens.value + sum) as i128) < self.k {
@@ -123,7 +123,7 @@ impl DeriverseAmm {
             let new_crncy = (self
                 .b_tokens
                 .checked_add(sum)
-                .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?)
+                .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?)
             .value as i128;
             Ok((((new_crncy * new_crncy) as f64 * self.df) / self.k as f64) as i64)
         }
@@ -137,7 +137,7 @@ impl DeriverseAmm {
             let new_crncy = (self
                 .b_tokens
                 .checked_add(traded_sum)
-                .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?)
+                .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?)
             .value as i128;
             let mut qty = self.a_tokens.value - (self.k / new_crncy) as i64;
             if qty > 0 && new_crncy * ((self.a_tokens.value - qty) as i128) < self.k {
@@ -155,7 +155,7 @@ impl DeriverseAmm {
                 (-((self
                     .b_tokens
                     .checked_sub(((self.k as f64 * price as f64 / self.df).sqrt()) as i64))
-                .ok_or(AmmError::Custom("Arithmetic Overflow".to_string()))?)
+                .ok_or_else(|| AmmError::Custom("Arithmetic Overflow".to_string()))?)
                 .value)
                     .max(0),
             )

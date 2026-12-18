@@ -89,7 +89,7 @@ pub trait CappedNumber: Sized + Copy {
     fn checked_sub_capped<T: Into<Self::RawType>>(&self, other: T) -> Result<Self, AmmError> {
         let value = self
             .checked_sub(other.into())
-            .ok_or(AmmError::Custom("ArithmeticOverflow".to_string()))?;
+            .ok_or_else(|| AmmError::Custom("ArithmeticOverflow".to_string()))?;
 
         Self::validate(value)?;
 
@@ -100,7 +100,7 @@ pub trait CappedNumber: Sized + Copy {
     fn checked_add_capped<T: Into<Self::RawType>>(&self, other: T) -> Result<Self, AmmError> {
         let value = self
             .checked_add(other.into())
-            .ok_or(AmmError::Custom("ArithmeticOverflow".to_string()))?;
+            .ok_or_else(|| AmmError::Custom("ArithmeticOverflow".to_string()))?;
 
         Self::validate(value)?;
 
